@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createToolDisplayDebugLogger } from "../src/debug-logger.ts";
+import { createToolDisplayDebugLogger, getToolDisplayDebugPaths } from "../src/debug-logger.ts";
 
 async function withTempRoot(run: (root: string) => Promise<void> | void): Promise<void> {
   const root = mkdtempSync(join(tmpdir(), "pi-tool-display-debug-"));
@@ -22,6 +22,21 @@ function createLogger(root: string) {
     createDate: () => new Date("2026-01-01T00:00:00.000Z"),
   });
 }
+
+test("default debug paths live under the Pi agent directory, not the package", () => {
+  const root = mkdtempSync(join(tmpdir(), "pi-tool-display-agent-dir-"));
+  try {
+    const paths = getToolDisplayDebugPaths({ PI_CODING_AGENT_DIR: root });
+    const stateDir = join(root, "extensions", "pi-tool-display");
+
+    assert.equal(paths.configFile, join(stateDir, "config.json"));
+    assert.equal(paths.debugDir, join(stateDir, "debug"));
+    assert.equal(paths.debugLogFile, join(stateDir, "debug", "debug.log"));
+    assert.doesNotMatch(paths.debugDir, /node_modules/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("disabled debug logger is a no-op and does not create debug artifacts", async () => {
   await withTempRoot(async (root) => {

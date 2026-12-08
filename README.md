@@ -3,7 +3,7 @@
 # pi-tool-display
 
 [![npm version](https://img.shields.io/npm/v/pi-tool-display?style=for-the-badge)](https://www.npmjs.com/package/pi-tool-display)
-[![License](https://img.shields.io/github/license/MasuRii/pi-tool-display?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/github/license/fxcl/pi-tool-display?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-blue?style=for-the-badge)]()
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y8Y01PSSVR)
@@ -60,7 +60,7 @@ pi install npm:pi-tool-display
 ### Git repository
 
 ```bash
-pi install git:github.com/MasuRii/pi-tool-display
+pi install git:github.com/fxcl/pi-tool-display
 ```
 
 ## Usage
@@ -275,7 +275,7 @@ Notes:
 
 ### Debug logging
 
-Debug logging is disabled by default. Set `debug` to `true` in the extension root `config.json` only when collecting diagnostics; missing or non-`true` values are treated as `false`. When enabled, diagnostics are appended to `debug/debug.log` under a runtime-created `debug/` directory, and no debug output is written to the terminal.
+Debug logging is disabled by default. Set `debug` to `true` in the global config (`~/.pi/agent/extensions/pi-tool-display/config.json`, or `$PI_CODING_AGENT_DIR/extensions/pi-tool-display/config.json`) only when collecting diagnostics; missing or non-`true` values are treated as `false`. When enabled, diagnostics are appended to `debug/debug.log` inside that same extension state directory, and no debug output is written to the terminal.
 
 ## Rendering notes
 

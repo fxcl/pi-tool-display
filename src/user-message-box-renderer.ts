@@ -147,13 +147,16 @@ function wrapContentLine(
 function createMarkdownRenderer(
   markdownState: UserMessageMarkdownState,
 ): { render(width: number): string[] } {
-  return new Markdown(
+  const markdown = new Markdown(
     markdownState.text,
     0,
     0,
     markdownState.theme as MarkdownTheme,
     markdownState.defaultTextStyle as DefaultTextStyle | undefined,
   );
+  return {
+    render: (width: number) => [...markdown.render(width)],
+  };
 }
 
 function countUserMessageLines(text: string, maxLines: number): number {

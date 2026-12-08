@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export interface PendingDiffPreviewData {
   filePath: string;
@@ -79,11 +79,38 @@ function safeRealpath(path: string): string {
   }
 }
 
-function resolveWorkspaceReadPath(cwd: string, rawPath: string): { resolvedPath: string; error?: string } {
-  const workspacePath = safeRealpath(cwd);
-  const resolvedPath = resolvePreviewPath(cwd, rawPath);
+/**
+ * Resolve the longest existing prefix through symlinks and re-attach the
+ * remaining (not yet existing) segments. This keeps comparisons stable when
+ * a workspace lives under a symlinked directory such as macOS `/var`, which
+ * is a link to `/private/var`.
+ */
+function resolveCanonicalPath(path: string): string {
+  const resolved = resolve(path);
+  let suffix: string[] = [];
+  let current = resolved;
 
-  if (!isWithinWorkspace(workspacePath, resolvedPath)) {
+  for (;;) {
+    try {
+      const real = realpathSync(current);
+      return suffix.length === 0 ? real : join(real, ...suffix.reverse());
+    } catch {
+      const parent = dirname(current);
+      if (parent === current) {
+        return resolved;
+      }
+      suffix.push(basename(current));
+      current = parent;
+    }
+  }
+}
+
+function resolveWorkspaceReadPath(cwd: string, rawPath: string): { resolvedPath: string; error?: string } {
+  const workspacePath = resolveCanonicalPath(cwd);
+  const resolvedPath = resolvePreviewPath(cwd, rawPath);
+  const canonicalTargetPath = resolveCanonicalPath(resolvedPath);
+
+  if (!isWithinWorkspace(workspacePath, canonicalTargetPath)) {
     return {
       resolvedPath,
       error: "Preview unavailable because the target path is outside the current workspace.",
@@ -95,7 +122,7 @@ function resolveWorkspaceReadPath(cwd: string, rawPath: string): { resolvedPath:
   }
 
   try {
-    const targetPath = realpathSync(resolvedPath);
+    const targetPath = safeRealpath(resolvedPath);
     if (!isWithinWorkspace(workspacePath, targetPath)) {
       return {
         resolvedPath,

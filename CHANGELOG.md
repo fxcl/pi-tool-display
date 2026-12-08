@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
+### Changed
+- Widened `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` peer ranges to `>=0.74.0 <2.0.0`, and typecheck against pi `^1.8.0`.
+- Debug config and log defaults moved from the installed package directory to `<pi-agent-dir>/extensions/pi-tool-display/config.json` and `<pi-agent-dir>/extensions/pi-tool-display/debug/debug.log`, so debug output is never written inside `node_modules`.
+
+### Removed
+- Removed the `postinstall` hook that shelled out to `patch-vulnerable-deps.mjs`; supply-chain patching belongs to the install environment, not to every consumer of the package.
+
+### Fixed
+- Workspace containment checks now canonicalize both the workspace and the target path (resolving symlinks on the longest existing prefix), so workspaces under symlinked directories such as macOS `/var` are no longer treated as outside the workspace.
+- Aligned code and tests with pi 1.8.0 host types and built-in tool metadata (readonly render results, bash `promptGuidelines`); full suite passes 722 tests with zero type errors.
+
 ## [0.5.0] - 2026-07-03
 
 ### Added

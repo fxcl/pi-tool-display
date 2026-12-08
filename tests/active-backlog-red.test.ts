@@ -21,7 +21,7 @@ const diffConfig = {
 function renderInsideToolBox(component: Component, width: number): string[] {
 	const box = new Box(1, 1);
 	box.addChild(component);
-	return box.render(width);
+	return [...box.render(width)];
 }
 
 function buildLargeUnifiedDiff(changeCount: number): string {

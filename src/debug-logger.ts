@@ -1,15 +1,29 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { appendFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { resolvePiAgentDir } from "./agent-dir.js";
 import { toRecord } from "./tool-metadata.js";
 
-const EXTENSION_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_DEBUG_CONFIG_FILE = join(EXTENSION_ROOT, "config.json");
-const DEFAULT_DEBUG_DIR = join(EXTENSION_ROOT, "debug");
-const DEFAULT_DEBUG_LOG_FILE = join(DEFAULT_DEBUG_DIR, "debug.log");
-
 const DEFAULT_DEBUG_CONFIG_CACHE_TTL_MS = 1_000;
+
+export interface ToolDisplayDebugPaths {
+  configFile: string;
+  debugDir: string;
+  debugLogFile: string;
+}
+
+/**
+ * Debug state belongs to the Pi agent directory, not to the installed package,
+ * so it stays writable when the extension lives inside node_modules.
+ */
+export function getToolDisplayDebugPaths(env = process.env): ToolDisplayDebugPaths {
+  const stateDir = join(resolvePiAgentDir(env), "extensions", "pi-tool-display");
+  return {
+    configFile: join(stateDir, "config.json"),
+    debugDir: join(stateDir, "debug"),
+    debugLogFile: join(stateDir, "debug", "debug.log"),
+  };
+}
 
 const SECRET_VALUE_PATTERN = /\b(?:sk-[A-Za-z0-9_-]{12,}|[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{12,})\b/g;
 
@@ -49,9 +63,10 @@ function redactMessage(value: string): string {
 }
 
 export function createToolDisplayDebugLogger(options: ToolDisplayDebugLoggerOptions = {}): ToolDisplayDebugLogger {
-  const configFile = options.configFile ?? DEFAULT_DEBUG_CONFIG_FILE;
-  const debugDir = options.debugDir ?? DEFAULT_DEBUG_DIR;
-  const debugLogFile = options.debugLogFile ?? DEFAULT_DEBUG_LOG_FILE;
+  const defaults = getToolDisplayDebugPaths();
+  const configFile = options.configFile ?? defaults.configFile;
+  const debugDir = options.debugDir ?? defaults.debugDir;
+  const debugLogFile = options.debugLogFile ?? defaults.debugLogFile;
   const cacheTtlMs = options.cacheTtlMs ?? DEFAULT_DEBUG_CONFIG_CACHE_TTL_MS;
   const now = options.now ?? Date.now;
   const createDate = options.createDate ?? (() => new Date());

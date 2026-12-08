@@ -6,7 +6,7 @@ import { renderEditDiffResult } from "../src/diff-renderer.ts";
 function renderRawInsideToolBox(component: Component, width: number): string[] {
 	const box = new Box(1, 1);
 	box.addChild(component);
-	return box.render(width);
+	return [...box.render(width)];
 }
 
 function renderAddedLineWithTheme(theme: {

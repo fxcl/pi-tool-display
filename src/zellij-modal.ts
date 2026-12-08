@@ -862,7 +862,7 @@ export class ZellijSettingsModal implements ZellijModalContentRenderer {
 	render(width: number): string[] {
 		const safeWidth = Math.max(1, width);
 		try {
-			return this.container.render(safeWidth);
+			return [...this.container.render(safeWidth)];
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			return [this.theme.fg("error", truncateToWidth(`Settings render error: ${message}`, safeWidth, "…"))];
